@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>左手鬼 // DarkHatDev</title>
+<meta name="description" content="DarkHatDev — 左手鬼 · 非常道 the unusual path">
+<meta name="theme-color" content="#050505">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Noto+Sans+SC:wght@400;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#050505;cursor:crosshair}
+canvas{position:fixed;top:0;left:0;z-index:1}
+.yy-wrap{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;pointer-events:none;opacity:0;animation:yyIn 4s ease .5s forwards}
+@keyframes yyIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(0)}50%{opacity:.12}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(180deg)}}
+.yy-spin{animation:spin 60s linear infinite,breathe 8s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes breathe{0%,100%{opacity:.07;filter:drop-shadow(0 0 40px rgba(0,255,136,.15))}50%{opacity:.13;filter:drop-shadow(0 0 60px rgba(0,255,136,.25))}}
+.identity{position:fixed;top:50%;left:50%;transform:translate(-50%,-55%);z-index:10;text-align:center;pointer-events:none;opacity:0;animation:idIn 3s ease 2s forwards}
+@keyframes idIn{0%{opacity:0;filter:blur(20px);transform:translate(-50%,-55%) scale(.8)}60%{opacity:1;filter:blur(0)}100%{opacity:1;filter:blur(0);transform:translate(-50%,-55%) scale(1)}}
+.ghost-name{font-family:'Noto Sans SC',sans-serif;font-size:clamp(50px,10vw,120px);font-weight:900;letter-spacing:12px;background:linear-gradient(180deg,#00ff88,#00cc66 40%,#008844);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 40px rgba(0,255,136,.4));animation:gp 4s ease-in-out infinite;line-height:1}
+@keyframes gp{0%,100%{filter:drop-shadow(0 0 40px rgba(0,255,136,.4))}50%{filter:drop-shadow(0 0 60px rgba(0,255,136,.6))}}
+.live-term{margin-top:20px;text-align:left;display:inline-block;font-family:'Share Tech Mono',monospace;font-size:clamp(11px,1.5vw,14px);color:#00ff88;line-height:1.7;min-width:clamp(280px,50vw,480px);min-height:120px;opacity:0;animation:tIn 2s ease 3.5s forwards}
+@keyframes tIn{to{opacity:1}}
+.live-term .pr{color:#00ff8866}
+.live-term .pa{color:#00ff88;font-weight:bold;text-shadow:0 0 12px rgba(0,255,136,.4)}
+.live-term .cr{display:inline-block;width:8px;height:13px;background:#00ff88;animation:bl 1s step-end infinite;vertical-align:middle}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:0}}
+.live-term .dm{color:#00ff8835}
+.live-term .hl{color:#00ff88;text-shadow:0 0 8px rgba(0,255,136,.3)}
+.live-term .wn{color:#ffaa00aa}
+.live-term .ou{color:#00ff8855}
+.tagline{margin-top:18px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:clamp(9px,1.2vw,12px);color:#00ff8820;letter-spacing:4px;opacity:0;animation:taIn 2s ease 5s forwards}
+@keyframes taIn{to{opacity:1}}
+.scanlines{position:fixed;inset:0;z-index:20;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px)}
+.corner{position:fixed;z-index:15;pointer-events:none;font-family:'Share Tech Mono',monospace;font-size:11px;color:#00ff8825;letter-spacing:2px;opacity:0;animation:cIn 2s ease 5s forwards;line-height:1.7}
+@keyframes cIn{to{opacity:1}}
+.corner.tl{top:20px;left:20px}.corner.tr{top:20px;right:20px;text-align:right}
+.corner.bl{bottom:60px;left:20px}.corner.br{bottom:60px;right:20px;text-align:right}
+.portal{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:25;pointer-events:auto;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:12px;color:#00ff8800;letter-spacing:4px;text-decoration:none;padding:8px 20px;border:1px solid #00ff8800;border-radius:2px;transition:all .8s;animation:pIn 2s ease 8s forwards;white-space:nowrap}
+@keyframes pIn{to{color:#00ff8822;border-color:#00ff8810}}
+.portal:hover{color:#00ff88;border-color:#00ff8866;text-shadow:0 0 20px #00ff8844;box-shadow:0 0 30px #00ff8811;letter-spacing:8px}
+.portal .gui{font-family:'Noto Sans SC',sans-serif;font-weight:700}
+.dov{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.92);backdrop-filter:blur(12px);display:none;justify-content:center;align-items:center;padding:20px;opacity:0;transition:opacity .5s}
+.dov.active{display:flex;opacity:1}
+.dbox{max-width:700px;width:100%;max-height:80vh;overflow-y:auto;background:#0a0a0a;border:1px solid #00ff8830;border-radius:8px;padding:20px 24px;font-family:'Share Tech Mono',monospace;font-size:clamp(11px,1.4vw,14px);color:#00ff88;line-height:1.8;box-shadow:0 0 60px rgba(0,255,136,.08)}
+.dbox .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #00ff8815}
+.dbox .dots{display:flex;gap:6px}.dbox .dot{width:10px;height:10px;border-radius:50%}
+.dbox .dot.r{background:#ff5f56}.dbox .dot.y{background:#ffbd2e}.dbox .dot.g{background:#27c93f}
+.dbox .xb{background:none;border:1px solid #00ff8830;color:#00ff8866;padding:2px 10px;cursor:pointer;border-radius:4px;font-family:inherit;font-size:11px}
+.dbox .xb:hover{color:#00ff88;border-color:#00ff88}
+.dbox .cmt{color:#00ff8835}.dbox .hlt{color:#00ff88;font-weight:bold}.dbox .dim{color:#00ff8850}
+.dbox .cr{display:inline-block;width:8px;height:14px;background:#00ff88;animation:bl 1s step-end infinite;vertical-align:middle}
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+<canvas id="phrases"></canvas>
+
+<div class="yy-wrap"><div class="yy-spin">
+<svg width="min(70vw,500)" height="min(70vw,500)" viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+<defs><filter id="gl"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<circle cx="250" cy="250" r="240" fill="none" stroke="#00ff88" stroke-width="1.5" opacity=".25" filter="url(#gl)"/>
+<path d="M250 10A240 240 0 0 1 250 490A120 120 0 0 0 250 250A120 120 0 0 1 250 10Z" fill="#00ff88" opacity=".12"/>
+<path d="M250 10A240 240 0 0 0 250 490A120 120 0 0 1 250 250A120 120 0 0 0 250 10Z" fill="#050505" opacity=".8"/>
+<path d="M250 10A240 240 0 0 0 250 490A120 120 0 0 1 250 250A120 120 0 0 0 250 10Z" fill="none" stroke="#00ff88" stroke-width=".8" opacity=".2"/>
+<circle cx="250" cy="370" r="28" fill="#050505" opacity=".9"/><circle cx="250" cy="370" r="28" fill="none" stroke="#00ff88" stroke-width="1" opacity=".3"/><circle cx="250" cy="370" r="8" fill="#00ff88" opacity=".25"/>
+<circle cx="250" cy="130" r="28" fill="#00ff88" opacity=".15"/><circle cx="250" cy="130" r="8" fill="#00ff88" opacity=".4"/>
+<text x="250" y="262" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="48" font-weight="900" fill="#00ff88" opacity=".06">鬼</text>
+<text x="250" y="140" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="22" font-weight="700" fill="#050505" opacity=".35">左</text>
+<text x="250" y="380" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="22" font-weight="700" fill="#00ff88" opacity=".2">右</text>
+<circle r="3" fill="#00ff88" opacity=".3"><animateMotion dur="12s" repeatCount="indefinite" path="M250,10 A240,240 0 1,1 249,10 Z"/><animate attributeName="opacity" values=".1;.5;.1" dur="3s" repeatCount="indefinite"/></circle>
+<circle r="2" fill="#00ff88" opacity=".2"><animateMotion dur="18s" repeatCount="indefinite" path="M250,10 A240,240 0 1,0 249,10 Z"/></circle>
+</svg>
+</div></div>
+
+<div class="identity">
+  <div class="ghost-name">左手鬼</div>
+  <div class="live-term" id="liveTerm"></div>
+  <div class="tagline">all roads lead to /the/unusual/path</div>
+</div>
+
+<div class="corner tl">sys.ghost<br>├─ 鬼鬼 (Guǐguī)<br>├─ ghostshell // ghost.hell<br>└─ status: 在线</div>
+<div class="corner tr">threat.level<br>├─ intel: active<br>├─ left hand strikes unseen<br>└─ 非常道: walking</div>
+<div class="corner bl">lang.matrix<br>├─ 中文 ✓ EN ✓<br>├─ PT ✓ ES ✓<br>└─ 鬼语: loaded</div>
+<div class="corner br">skills.load<br>├─ cyber intel / pentest<br>├─ wing chun / taichi<br>└─ 鬼语 ghostlang</div>
+
+<div class="scanlines"></div>
+<a class="portal" href="https://darkhatdev.github.io/ghostlang/" id="portal">▸ <span class="gui">鬼语</span> enter ghostlang ◂</a>
+
+<div class="dov" id="diagO">
+<div class="dbox">
+  <div class="bar">
+    <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+    <span style="color:#00ff8844;font-size:11px">ghostshell --diagnostics</span>
+    <button class="xb" onclick="closeDiag()">ESC</button>
+  </div>
+  <div id="diagC"></div>
+</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// 左手鬼 · DarkHatDev · 非常道 · v4
+// ghostshell // ghost.hell
+// all roads lead to /the/unusual/path
+// the left hand strikes unseen
+// ═══════════════════════════════════════
+
+// ═══ LIVE TERMINAL — CYCLING COMMANDS ═══
+(function(){
+var term=document.getElementById('liveTerm');
+var PROMPT='<span class="pr">ghost@左手鬼:~$ </span>';
+
+var sequences=[
+
+  // 1 — IDENTITY
+  [
+    {t:'prompt'},{t:'cmd',s:'whoami',sp:80},
+    {t:'out',s:'<span class="hl">darkhatdev</span>'},
+    {t:'wait',ms:900},
+    {t:'prompt'},{t:'cmd',s:'pwd',sp:100},
+    {t:'path',s:'/the/unusual/path'},
+    {t:'wait',ms:2800},
+  ],
+
+  // 2 — PENTESTING
+  [
+    {t:'prompt'},{t:'cmd',s:'sudo nmap -sV ghostshell.local',sp:40},
+    {t:'out',s:'<span class="dm">scanning target...</span>'},
+    {t:'wait',ms:500},
+    {t:'out',s:'PORT     STATE  SERVICE'},
+    {t:'out',s:'22/tcp   open   <span class="hl">ghost-shell</span>'},
+    {t:'out',s:'443/tcp  open   <span class="hl">鬼语</span>'},
+    {t:'out',s:'8080/tcp open   pattern-engine'},
+    {t:'out',s:'<span class="dm">OS fingerprint: unusual</span>'},
+    {t:'out',s:'<span class="dm">traceroute:</span>'},
+    {t:'path',s:'/the/unusual/path'},
+    {t:'wait',ms:2800},
+  ],
+
+  // 3 — LEFT HAND
+  [
+    {t:'prompt'},{t:'cmd',s:'cat /etc/motd',sp:60},
+    {t:'out',s:'<span class="ou">左手指挥右手</span>'},
+    {t:'out',s:'<span class="ou">the left hand strikes unseen.</span>'},
+    {t:'wait',ms:900},
+    {t:'prompt'},{t:'cmd',s:'which destiny',sp:80},
+    {t:'path',s:'/the/unusual/path'},
+    {t:'wait',ms:2800},
+  ],
+
+  // 4 — DEV
+  [
+    {t:'prompt'},{t:'cmd',s:'git log --oneline -1',sp:55},
+    {t:'out',s:'<span class="hl">a1b2c3d</span> <span class="dm">init</span> 鬼语 ghostlang'},
+    {t:'wait',ms:700},
+    {t:'prompt'},{t:'cmd',s:'git remote get-url origin',sp:45},
+    {t:'path',s:'/the/unusual/path'},
+    {t:'wait',ms:2800},
+  ],
+
+  // 5 — GHOSTLANG
+  [
+    {t:'prompt'},{t:'cmd',s:'echo $GHOST_LANG',sp:60},
+    {t:'out',s:'鬼语 // GhostLang // Guǐyǔ'},
+    {t:'wait',ms:700},
+    {t:'prompt'},{t:'cmd',s:'translate --from 鬼 --to human "非常道"',sp:35},
+    {t:'path',s:'/the/unusual/path'},
+    {t:'wait',ms:2800},
+  ],
+
+  // 6 — CYBER INTEL
+  [
+    {t:'prompt'},{t:'cmd',s:'ghostshell --threat-model',sp:45},
+    {t:'out',s:'<span class="wn">[*]</span> patterns detected: <span class="hl">∞</span>'},
+    {t:'out',s:'<span class="wn">[*]</span> bilateral dominance: <span class="hl">active</span>'},
+    {t:'out',s:'<span class="wn">[*]</span> left hand: <span class="hl">strikes unseen</span>'},
+    {t:'out',s:'<span class="wn">[*]</span> tracing origin ...'},
+    {t:'path',s:'/the/unusual/path'},
+    {t:'wait',ms:2800},
+  ],
+
+  // 7 — CONSULTING
+  [
+    {t:'prompt'},{t:'cmd',s:'ls ~/ghostshell/',sp:60},
+    {t:'out',s:'pentest/  consulting/  鬼語/  threat-intel/  dev/'},
+    {t:'wait',ms:700},
+    {t:'prompt'},{t:'cmd',s:'readlink -f ~/ghostshell/*',sp:40},
+    {t:'path',s:'/the/unusual/path'},
+    {t:'wait',ms:2800},
+  ],
+
+  // 8 — TRACEROUTE
+  [
+    {t:'prompt'},{t:'cmd',s:'traceroute future.ghost',sp:50},
+    {t:'out',s:' 1  cable.mfg           <span class="dm">12ms</span>'},
+    {t:'out',s:' 2  cyber.intel.analyst  <span class="dm">8ms</span>'},
+    {t:'out',s:' 3  鬼語.ghostlang       <span class="dm">3ms</span>'},
+    {t:'out',s:' 4  ghostshell.sec       <span class="dm">2ms</span>'},
+    {t:'out',s:' 5  <span class="hl">★</span> destination:'},
+    {t:'path',s:'/the/unusual/path'},
+    {t:'wait',ms:3200},
+  ],
+
+  // 9 — GHOSTSHELL / GHOST.HELL
+  [
+    {t:'prompt'},{t:'cmd',s:'host ghostshell.dev',sp:55},
+    {t:'out',s:'ghostshell.dev is an alias for <span class="hl">ghost.hell</span>'},
+    {t:'out',s:'<span class="dm">Address: 左手鬼.local</span>'},
+    {t:'wait',ms:700},
+    {t:'prompt'},{t:'cmd',s:'dig +short ghost.hell',sp:50},
+    {t:'path',s:'/the/unusual/path'},
+    {t:'wait',ms:2800},
+  ],
+
+  // 10 — PHILOSOPHY
+  [
+    {t:'prompt'},{t:'cmd',s:'fortune | cowsay -f ghost',sp:45},
+    {t:'out',s:'<span class="ou">I am both dev and code.</span>'},
+    {t:'out',s:'<span class="ou">I debug myself when I break,</span>'},
+    {t:'out',s:'<span class="ou">patch when I loop,</span>'},
+    {t:'out',s:'<span class="ou">refresh when I stagnate.</span>'},
+    {t:'wait',ms:600},
+    {t:'prompt'},{t:'cmd',s:'pwd',sp:100},
+    {t:'path',s:'/the/unusual/path'},
+    {t:'wait',ms:2800},
+  ],
+
+  // 11 — SELF-PATCHING
+  [
+    {t:'prompt'},{t:'cmd',s:'darkhatdev --run baseline_analysis',sp:40},
+    {t:'out',s:'<span class="wn">[scan]</span> anomaly in sector 7'},
+    {t:'out',s:'<span class="wn">[patch]</span> applying self-update...'},
+    {t:'out',s:'<span class="hl">[done]</span> system patched'},
+    {t:'wait',ms:600},
+    {t:'prompt'},{t:'cmd',s:'echo $HOME',sp:70},
+    {t:'path',s:'/the/unusual/path'},
+    {t:'wait',ms:2800},
+  ],
+
+  // 12 — MULTILINGUAL
+  [
+    {t:'prompt'},{t:'cmd',s:'locale -a | head -5',sp:50},
+    {t:'out',s:'zh_CN.鬼语'},
+    {t:'out',s:'en_US.ghost'},
+    {t:'out',s:'pt_BR.fantasma'},
+    {t:'out',s:'es_ES.fantasma'},
+    {t:'wait',ms:700},
+    {t:'prompt'},{t:'cmd',s:'echo "all paths converge"',sp:45},
+    {t:'path',s:'/the/unusual/path'},
+    {t:'wait',ms:2800},
+  ],
+
+];
+
+var si=0;
+
+function run(seq,cb){
+  term.innerHTML='';
+  var idx=0;
+  function next(){
+    if(idx>=seq.length){cb();return;}
+    var s=seq[idx];idx++;
+    switch(s.t){
+      case'prompt':aH(PROMPT);next();break;
+      case'cmd':typeT(s.s,s.sp||60,function(){aH('<br>');next();});break;
+      case'out':aH(s.s+'<br>');setTimeout(next,120);break;
+      case'path':aH('<span class="pa">');typeT(s.s,100,function(){aH('</span><br>');next();});break;
+      case'wait':
+        var c=document.createElement('span');c.className='cr';c.id='wc';term.appendChild(c);
+        setTimeout(function(){var e=document.getElementById('wc');if(e)e.remove();next();},s.ms);
+        break;
+    }
+  }
+  next();
+}
+
+function aH(h){var c=term.querySelector('.cr');if(c)c.remove();term.insertAdjacentHTML('beforeend',h);}
+
+function typeT(text,speed,cb){
+  var i=0,chars=text.split('');
+  var caret=document.createElement('span');caret.className='cr';term.appendChild(caret);
+  function go(){
+    if(i>=chars.length){caret.remove();cb();return;}
+    caret.insertAdjacentText('beforebegin',chars[i]);i++;
+    setTimeout(go,speed+Math.random()*speed*.5);
+  }
+  go();
+}
+
+function cycle(){
+  run(sequences[si],function(){
+    si=(si+1)%sequences.length;
+    term.style.transition='opacity .5s';term.style.opacity='.3';
+    setTimeout(function(){term.style.opacity='1';cycle();},800);
+  });
+}
+setTimeout(cycle,4000);
+})();
+
+
+// ═══ LAYER 1: CHARACTER RAIN ═══
+(function(){
+var c=document.getElementById('rain'),x=c.getContext('2d');
+function r(){c.width=innerWidth;c.height=innerHeight;}r();
+var ch='鬼左手故事黑客開發系統入侵無限智慧虛無流水知己代碼靈魂能量波動頻率意識網絡數據陰陽道非常鬼語幽靈暗影左道獨角獸路線追蹤掃描目標殼地獄'+'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*<>/\\{}[]|;:~';
+var f=15,col,d,s,b;
+function init(){col=Math.floor(c.width/f);d=[];s=[];b=[];for(var i=0;i<col;i++){d[i]=Math.random()*-50;s[i]=.3+Math.random()*.8;b[i]=.3+Math.random()*.7;}}
+init();addEventListener('resize',function(){r();init();});
+function draw(){
+  x.fillStyle='rgba(5,5,5,0.06)';x.fillRect(0,0,c.width,c.height);x.font=f+'px monospace';
+  for(var i=0;i<d.length;i++){
+    var t=ch.charAt(Math.floor(Math.random()*ch.length)),y=d[i]*f,h=(c.height-y)/c.height;
+    x.fillStyle=h<.1?'rgba(180,255,200,'+(b[i]*.95)+')':'rgba(0,'+(180+Math.floor(b[i]*75))+',68,'+(b[i]*.7)+')';
+    x.fillText(t,i*f,y);
+    if(y>c.height&&Math.random()>.975){d[i]=0;s[i]=.3+Math.random()*.8;b[i]=.3+Math.random()*.7;}
+    d[i]+=s[i];
+  }
+}
+(function l(){draw();requestAnimationFrame(l);})();
+})();
+
+
+// ═══ LAYER 2: PHRASES ═══
+(function(){
+var c=document.getElementById('phrases'),x=c.getContext('2d');
+c.style.cssText='position:fixed;top:0;left:0;z-index:5;pointer-events:none';
+function r(){c.width=innerWidth;c.height=innerHeight;}r();
+addEventListener('resize',r);
+var ph=[
+  {t:'鬼鬼',w:3,s:22},{t:'左手鬼',w:3,s:20},{t:'DarkHatDev',w:2,s:15},
+  {t:'ghostshell',w:2,s:15},{t:'ghost.hell',w:1,s:14},
+  {t:'马克西',w:2,s:18},{t:'0xGHOST',w:1,s:14},
+  {t:'左手指挥右手',w:3,s:20},{t:'左手为王',w:2,s:22},
+  {t:'left hand strikes unseen',w:2,s:13},
+  {t:'非常道',w:3,s:24},{t:'/the/unusual/path',w:3,s:16},
+  {t:'all roads lead to...',w:2,s:13},{t:'道可道非常道',w:2,s:18},
+  {t:'鬼语',w:3,s:24},{t:'GhostLang',w:2,s:16},{t:'Guǐyǔ',w:1,s:15},
+  {t:'$ whoami',w:2,s:14},{t:'$ pwd',w:2,s:14},
+  {t:'root@ghost:~$',w:1,s:13},{t:'access granted',w:1,s:13},
+  {t:'pattern found',w:2,s:14},{t:'ghost in the wire',w:1,s:13},
+  {t:'I am both dev and code',w:2,s:14},{t:'self-patching',w:1,s:13},
+  {t:'traceroute future',w:1,s:13},{t:'destination reached',w:1,s:12},
+  {t:'sudo nmap -sV target',w:1,s:12},{t:'threat detected',w:1,s:13},
+  {t:'the ghost sees everything',w:1,s:12},{t:'signal acquired',w:1,s:13},
+  {t:'知己知彼',w:2,s:20},{t:'大智若愚',w:2,s:20},{t:'静水深流',w:2,s:20},
+  {t:'阴阳平衡',w:2,s:20},{t:'以柔克刚',w:1,s:20},{t:'虚无之道',w:1,s:18},
+  {t:'algorithmic mind',w:1,s:13},{t:'bilateral dominance',w:1,s:12},
+  {t:'unusual with everything',w:1,s:13},{t:'the exception',w:1,s:13},
+  {t:'fantasma observando',w:1,s:13},{t:'o caminho incomum',w:1,s:13},
+  {t:'el fantasma ve todo',w:1,s:13},{t:'el camino inusual',w:1,s:13},
+  {t:'加油',w:2,s:24},
+];
+var pool=[];ph.forEach(function(p){for(var i=0;i<p.w;i++)pool.push(p);});
+var active=[],MX=6,timer=0,INT=85;
+function spawn(){
+  if(active.length>=MX)return;
+  var p=pool[Math.floor(Math.random()*pool.length)],cn=/[\u4e00-\u9fff]/.test(p.t);
+  active.push({t:p.t,x:30+Math.random()*(c.width-200),y:-30,sz:p.s,
+    sp:.3+Math.random()*.6,op:0,mx:.15+Math.random()*.35,fi:true,
+    fs:.003+Math.random()*.005,life:0,ml:300+Math.random()*400,
+    font:cn?"'Noto Sans SC',sans-serif":"'Share Tech Mono',monospace",
+    glow:Math.random()>.7,dr:(Math.random()-.5)*.3});
+}
+function draw(){
+  x.clearRect(0,0,c.width,c.height);timer++;if(timer>=INT){spawn();timer=0;}
+  for(var i=active.length-1;i>=0;i--){
+    var p=active[i];p.life++;p.y+=p.sp;p.x+=p.dr;
+    if(p.fi){p.op+=p.fs;if(p.op>=p.mx){p.op=p.mx;p.fi=false;}}
+    if(p.life>p.ml*.7)p.op-=p.fs*1.5;
+    if(p.op<=0||p.y>c.height+50){active.splice(i,1);continue;}
+    x.save();x.globalAlpha=p.op;x.font=p.sz+'px '+p.font;x.fillStyle='#00ff88';
+    if(p.glow){x.shadowColor='#00ff88';x.shadowBlur=20;}
+    x.fillText(p.t,p.x,p.y);x.restore();
+  }
+}
+function l(){draw();requestAnimationFrame(l);}
+setTimeout(l,1500);
+})();
+
+
+// ═══ DIAGNOSTICS TERMINAL ═══
+var diagLines=[
+  {c:'p',t:'$ ghostshell --diagnostics'},{c:'b'},
+  {c:'m',t:'# ═══ SYSTEM IDENTITY ═══'},
+  {c:'t',t:'> <span class="hlt">DarkHatDev</span> is a living algorithm: half human, half code.'},
+  {c:'t',t:'> Both developer and runtime. Self-patching. Continuous integration.'},
+  {c:'t',t:'> The left hand strikes unseen.'},
+  {c:'b'},
+  {c:'m',t:'# ═══ $ cat /sys/ghost/specs ═══'},
+  {c:'t',t:'  Handle .......... <span class="hlt">左手鬼</span> // DarkHatDev'},
+  {c:'t',t:'  Alias ........... <span class="hlt">ghostshell</span> // ghost.hell'},
+  {c:'t',t:'  Designation ..... <span class="hlt">鬼鬼</span> (Guǐguī)'},
+  {c:'t',t:'  Classification .. <span class="hlt">马克西</span> (Maximus Glixia)'},
+  {c:'t',t:'  OS .............. Continuous Online Learning'},
+  {c:'t',t:'  Path ............ <span class="hlt">/the/unusual/path</span>'},
+  {c:'t',t:'  Language ........ <span class="hlt">鬼语</span> (GhostLang / Guǐyǔ)'},
+  {c:'b'},
+  {c:'m',t:'# ═══ DEPENDENCIES ═══'},
+  {c:'t',t:'  Pattern Recognition .... v∞'},
+  {c:'t',t:'  Intuition Engine ....... active'},
+  {c:'t',t:'  Baseline Detection ..... online'},
+  {c:'t',t:'  Multilingual Decoder ... 中文 EN PT ES'},
+  {c:'t',t:'  Martial Arts Parser .... Wing Chun / Taichi'},
+  {c:'b'},
+  {c:'m',t:'# ═══ CORE FUNCTIONS ═══'},
+  {c:'t',t:'  baseline_analysis() .... reads shifts in behavior & rhythm'},
+  {c:'t',t:'  prediction_engine() .... forecasts from micro-data + intuition'},
+  {c:'t',t:'  patch_manager() ........ self-updates when caught in loops'},
+  {c:'t',t:'  bias_control() ......... ~4% margin, acknowledged'},
+  {c:'b'},
+  {c:'m',t:'# ═══ KNOWN BUGS ═══'},
+  {c:'t',t:'  <span class="dim">⚠ Rabbit Hole Risk: over-processing unstructured input</span>'},
+  {c:'t',t:'  <span class="dim">⚠ Limited peer compatibility: few comparable nodes</span>'},
+  {c:'t',t:'  <span class="dim">⚠ Authenticity vs camouflage: kernel conflict</span>'},
+  {c:'b'},
+  {c:'m',t:'# ═══ SERVICES ═══'},
+  {c:'t',t:'  /ghostshell/pentest/ ......... vulnerability assessment'},
+  {c:'t',t:'  /ghostshell/consulting/ ...... cybersecurity strategy'},
+  {c:'t',t:'  /ghostshell/threat-intel/ .... pattern analysis'},
+  {c:'t',t:'  /ghostshell/鬼語/ ............ language tools'},
+  {c:'t',t:'  /ghostshell/dev/ ............. unusual solutions'},
+  {c:'b'},
+  {c:'m',t:'# ═══ PHILOSOPHY ═══'},
+  {c:'t',t:'> I am <span class="hlt">DarkHatDev</span>. I am both dev and code.'},
+  {c:'t',t:'> I debug myself when I break, patch when I loop,'},
+  {c:'t',t:'> and refresh when I stagnate.'},
+  {c:'t',t:'> I do not block foreign code — I make space,'},
+  {c:'t',t:'> adjust, and integrate.'},
+  {c:'t',t:'> <span class="hlt">The left hand strikes unseen.</span>'},
+  {c:'t',t:'> I am the unicorn system: <span class="hlt">rare, adaptive, alive.</span>'},
+  {c:'b'},
+  {c:'p',t:'$ pwd'},
+  {c:'t',t:'<span class="hlt">/the/unusual/path</span>'},
+  {c:'b'},
+  {c:'p',t:'$ <span class="cr"></span>'},
+];
+
+var diagOpen=false;
+function openDiag(){
+  if(diagOpen)return;diagOpen=true;
+  var o=document.getElementById('diagO'),ct=document.getElementById('diagC');
+  ct.innerHTML='';o.classList.add('active');
+  var li=0;
+  function go(){
+    if(li>=diagLines.length)return;
+    var l=diagLines[li],d=document.createElement('div');
+    d.style.opacity='0';d.style.transition='opacity .3s';
+    if(l.c==='b')d.innerHTML='&nbsp;';
+    else if(l.c==='p')d.innerHTML='<span style="color:#00ff8866">'+l.t+'</span>';
+    else if(l.c==='m')d.innerHTML='<span class="cmt">'+l.t+'</span>';
+    else d.innerHTML=l.t;
+    ct.appendChild(d);ct.parentElement.scrollTop=ct.parentElement.scrollHeight;
+    setTimeout(function(){d.style.opacity='1';},50);
+    li++;setTimeout(go,l.c==='p'?350:l.c==='b'?80:70);
+  }
+  setTimeout(go,300);
+}
+function closeDiag(){diagOpen=false;document.getElementById('diagO').classList.remove('active');}
+
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&diagOpen)closeDiag();});
+document.getElementById('diagO').addEventListener('click',function(e){if(e.target===this)closeDiag();});
+
+
+// ═══ EASTER EGGS ═══
+(function(){
+var seq='';var secrets=['ghost','gui','dao','hell'];
+document.addEventListener('keydown',function(e){
+  if(diagOpen)return;
+  seq+=e.key.toLowerCase();if(seq.length>20)seq=seq.slice(-20);
+  for(var i=0;i<secrets.length;i++){
+    if(seq.indexOf(secrets[i])>=0){
+      seq='';
+      var yy=document.querySelector('.yy-spin');
+      if(yy){yy.style.transition='filter .2s';yy.style.filter='drop-shadow(0 0 100px rgba(0,255,136,.8))';setTimeout(function(){yy.style.filter='';yy.style.transition='';},800);}
+      openDiag();break;
+    }
+  }
+});
+})();
+
+
+// ═══ DOUBLE-TAP FOR MOBILE ═══
+(function(){
+var lt=0;
+document.addEventListener('touchend',function(e){
+  var n=Date.now();if(n-lt<300){e.preventDefault();if(diagOpen)closeDiag();else openDiag();}lt=n;
+},{passive:false});
+})();
+
+
+// ═══ CLICK RIPPLE ═══
+(function(){
+function rip(a,b){
+  var f=document.createElement('div');
+  f.style.cssText='position:fixed;left:'+(a-50)+'px;top:'+(b-50)+'px;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,rgba(0,255,136,.3),transparent);pointer-events:none;z-index:15;';
+  document.body.appendChild(f);
+  f.animate([{transform:'scale(0)',opacity:1},{transform:'scale(3)',opacity:0}],{duration:600,easing:'ease-out'});
+  setTimeout(function(){f.remove();},600);
+}
+document.addEventListener('click',function(e){rip(e.clientX,e.clientY);});
+document.addEventListener('touchstart',function(e){rip(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+})();
+</script>
+</body>
+</html>
